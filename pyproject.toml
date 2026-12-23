@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "glance-tasknotes"
+version = "1.0.0"
+description = "A Glance widget that shows TaskNotes tasks from an Obsidian vault and lets you tick them off"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+dependencies = ["PyYAML>=6.0", "python-dateutil>=2.8.2", "tzdata>=2024.1"]
+
+[project.scripts]
+glance-tasknotes = "glance_tasknotes.__main__:main"
+
+[tool.setuptools]
+packages = ["glance_tasknotes"]
+
+[tool.setuptools.package-data]
+glance_tasknotes = ["static/*.js"]

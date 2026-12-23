@@ -1,0 +1,39 @@
+# Add these to your Glance config (glance.yml).
+
+# 1) Load the checkbox script once, for the whole dashboard.
+#    This address is opened by your BROWSER, so use the host name or IP you'd type into it.
+document:
+  head: |
+    <script src="http://YOUR-SERVER:8787/glance-tasknotes.js" defer></script>
+
+# 2) Add the widget wherever you want tasks.
+#    This address is opened by GLANCE (the server), so inside Docker it's the service name.
+pages:
+  - name: Home
+    columns:
+      - size: small
+        widgets:
+          - type: extension
+            title: Today
+            url: http://tasknotes-glance:8787/widget
+            cache: 1s                               # re-read the vault on every page load
+            allow-potentially-dangerous-html: true  # required: the widget is HTML
+            headers:
+              Authorization: Bearer ${TASKNOTES_GLANCE_KEY}
+            parameters:
+              days: overdue,today                   # which days (see the README for everything you can write here)
+              # tags: work                          # only tasks with this tag (nested tags like work/email match too)
+
+          - type: extension
+            title: Work, next three days
+            url: http://tasknotes-glance:8787/widget
+            cache: 1s
+            allow-potentially-dangerous-html: true
+            headers:
+              Authorization: Bearer ${TASKNOTES_GLANCE_KEY}
+            parameters:
+              days: today..+3
+              tags: work, deadlines                 # either tag
+              exclude_tags: someday
+              show_completed: false
+              hour_cycle: 12h

@@ -1,0 +1,32 @@
+# Glance + the TaskNotes widget service, side by side.
+#
+#   1. echo "TASKNOTES_GLANCE_KEY=$(openssl rand -hex 16)" >> .env
+#   2. Edit the vault path, user id and time zone below.
+#   3. Put the contents of glance.example.yml into ./config/glance.yml
+#   4. docker compose up -d
+services:
+  tasknotes-glance:
+    build: .
+    restart: unless-stopped
+    # Run as the user that owns your vault so edited notes keep their owner (check with `id` / `ls -ln`).
+    user: "1000:1000"
+    environment:
+      TASKNOTES_GLANCE_KEY: ${TASKNOTES_GLANCE_KEY:?set it in .env}
+      TZ: America/New_York            # your time zone; the vault's own TaskNotes setting wins if it has one
+      # TASKNOTES_GLANCE_VAULT_NAME: "My Vault"   # only if Obsidian knows the vault by another name than its folder
+    volumes:
+      - /path/to/your/vault:/vault    # read-write: ticking a task edits its note
+    ports:
+      - "8787:8787"                   # your browser loads the checkbox script from here
+
+  glance:
+    image: glanceapp/glance
+    restart: unless-stopped
+    environment:
+      TASKNOTES_GLANCE_KEY: ${TASKNOTES_GLANCE_KEY}
+    volumes:
+      - ./config:/app/config
+    ports:
+      - "8080:8080"
+    depends_on:
+      - tasknotes-glance
